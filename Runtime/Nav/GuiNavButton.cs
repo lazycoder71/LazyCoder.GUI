@@ -11,6 +11,9 @@ namespace LazyCoder.Gui
         [Required]
         [SerializeField] private AssetReference _page;
 
+        [Tooltip("Instantiate the page hidden on Start so the first click opens it without loading")]
+        [SerializeField] private bool _preload = false;
+
         [Title("Container")]
         [SerializeField] private GuiNavPageContainer _container;
 
@@ -21,11 +24,28 @@ namespace LazyCoder.Gui
 
         protected virtual GuiNavContext Context => null;
 
+        protected override void Start()
+        {
+            base.Start();
+
+            // Start rather than Awake: group-index containers register in OnEnable, which may run after this Awake
+            if (_preload)
+                PreloadPageAsync().Forget();
+        }
+
         public override void Button_OnClick()
         {
             base.Button_OnClick();
 
             PushPageAsync().Forget();
+        }
+
+        private async UniTask PreloadPageAsync()
+        {
+            if (_container != null)
+                await GuiNav.PreloadPageAsync(_page, _container, destroyCancellationToken);
+            else
+                await GuiNav.PreloadPageAsync(_page, _containerGroupIndex, destroyCancellationToken);
         }
 
         private async UniTask PushPageAsync()

@@ -32,5 +32,27 @@ namespace LazyCoder.Gui
 
             return await PushPageAsync(pageAsset, pageContainer, context, cancellationToken);
         }
+
+        public static async UniTask PreloadPageAsync(AssetReference pageAsset, GuiNavPageContainer pageContainer,
+            CancellationToken cancellationToken = default)
+        {
+            if (pageContainer == null)
+            {
+                LzDebug.LogError(typeof(GuiNav),
+                    $"No {nameof(GuiNavPageContainer)} available to preload page {pageAsset}");
+
+                return;
+            }
+
+            await pageContainer.PreloadPageAsync(pageAsset, cancellationToken);
+        }
+
+        public static async UniTask PreloadPageAsync(AssetReference pageAsset, int groupIndex = 0,
+            CancellationToken cancellationToken = default)
+        {
+            GuiNavPageContainer pageContainer = GuiNavPageContainerManager.GetContainer(groupIndex);
+
+            await PreloadPageAsync(pageAsset, pageContainer, cancellationToken);
+        }
     }
 }

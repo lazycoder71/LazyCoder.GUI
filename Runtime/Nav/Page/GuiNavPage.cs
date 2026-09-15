@@ -23,6 +23,15 @@ namespace LazyCoder.Gui
             Blocked
         }
 
+        public enum ReleaseMode
+        {
+            // Destroy the instance and release the addressable as soon as the page closes
+            OnClose,
+
+            // Hide the instance on close and reuse it on the next push; released when a scene unloads
+            OnSceneUnload,
+        }
+
         [FoldoutGroup("Animation")]
         [LabelText("Open")]
         [SerializeField] private GuiNavPageAnimation _animationOpen;
@@ -42,6 +51,8 @@ namespace LazyCoder.Gui
         [Title("Config")]
         [SerializeField] private bool _closeWhenBackButtonPressed = false;
 
+        [SerializeField] private ReleaseMode _releaseMode = ReleaseMode.OnClose;
+
         private GuiNavPageContainer _container;
 
         private CanvasGroup _canvasGroup;
@@ -51,6 +62,8 @@ namespace LazyCoder.Gui
         private State _currentState = State.Opening;
 
         private readonly CancelToken _cancelToken = new();
+
+        public ReleaseMode PageReleaseMode => _releaseMode;
 
         #region MonoBehaviour Callbacks
 

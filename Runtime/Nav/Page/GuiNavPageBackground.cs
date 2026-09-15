@@ -24,7 +24,10 @@ namespace LazyCoder.Gui
         {
             _page = page;
 
-            GetComponent<Button>().onClick.AddListener(Button_OnClick);
+            // A kept page is constructed again on every push
+            Button button = GetComponent<Button>();
+            button.onClick.RemoveListener(Button_OnClick);
+            button.onClick.AddListener(Button_OnClick);
         }
 
         void IGuiNavPage.OnStateChanged(GuiNavPage.State currentState)
