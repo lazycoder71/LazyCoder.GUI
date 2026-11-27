@@ -10,7 +10,8 @@
         "Unity.Addressables",
         "Unity.InputSystem",
         "Unity.ResourceManager",
-        "UniTask"
+        "UniTask",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -19,6 +20,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.render-pipelines.universal",
+            "expression": "",
+            "define": "LAZYCODER_GUI_URP"
+        }
+    ],
     "noEngineReferences": false
 }
