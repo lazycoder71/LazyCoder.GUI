@@ -1,7 +1,7 @@
 {
   "name": "lazycoder.unity.gui",
   "displayName": "LazyCoder GUI",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "unity": "6000.4",
   "description": "GUI utilities in Unity.",
   "keywords": [
