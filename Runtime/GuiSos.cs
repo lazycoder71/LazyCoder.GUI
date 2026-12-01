@@ -1,6 +1,6 @@
 using LazyCoder.Audio;
 using LazyCoder.SO;
-using Sirenix.OdinInspector;
+using Alchemy.Inspector;
 using UnityEngine;
 
 namespace LazyCoder.Gui

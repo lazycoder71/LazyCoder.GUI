@@ -1,5 +1,5 @@
 using LazyCoder.Core;
-using Sirenix.OdinInspector;
+using Alchemy.Inspector;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,14 +22,12 @@ namespace LazyCoder.Gui
         [Title("Config")]
         [SerializeField] private bool _closeOnClick = false;
 
-        [InfoBox("Blur needs a RawImage on this object instead of an Image.", InfoMessageType.Error, nameof(Editor_IsGraphicMismatched))]
+        [ValidateInput(nameof(Editor_IsTypeValid), "Blur needs a RawImage on this object instead of an Image.")]
         [OnValueChanged(nameof(Editor_SwapGraphic))]
         [SerializeField] private Type _type = Type.Color;
 
         // A transparent RawImage colour turns the blur off, so a variant can drop the backdrop
         [ShowIf(nameof(IsBlur))]
-        [HideLabel]
-        [InlineProperty]
         [SerializeField] private GuiNavPageBackgroundBlur _blur = new GuiNavPageBackgroundBlur();
 
         private GuiNavPage _page;
@@ -146,6 +144,9 @@ namespace LazyCoder.Gui
         #region Editor
 
         // Bodies are editor-only, the methods stay because the inspector attributes name them
+        // ValidateInput passes the field's value; the check reads the component instead.
+        private bool Editor_IsTypeValid(Type _) => !Editor_IsGraphicMismatched();
+
         private bool Editor_IsGraphicMismatched()
         {
             return IsBlur && GetComponent<RawImage>() == null;

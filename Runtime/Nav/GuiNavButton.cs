@@ -1,5 +1,5 @@
 using Cysharp.Threading.Tasks;
-using Sirenix.OdinInspector;
+using Alchemy.Inspector;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
@@ -17,10 +17,13 @@ namespace LazyCoder.Gui
         [Title("Container")]
         [SerializeField] private GuiNavPageContainer _container;
 
-        [ShowIf("@!_container")]
+        [HideIf(nameof(HasContainer))]
         [SerializeField] private int _containerGroupIndex;
 
         private bool _isOpening = false;
+
+        // Inspector condition: Alchemy's HideIf takes a member name, not an expression.
+        private bool HasContainer => _container != null;
 
         protected virtual GuiNavContext Context => null;
 

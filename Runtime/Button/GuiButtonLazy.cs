@@ -1,5 +1,5 @@
 using LazyCoder.Audio;
-using Sirenix.OdinInspector;
+using Alchemy.Inspector;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -13,7 +13,7 @@ namespace LazyCoder.Gui
         [Title("Sound")]
         [SerializeField] private bool _playSfxOnClick = true;
 
-        [ShowIf("@_playSfxOnClick")]
+        [ShowIf(nameof(_playSfxOnClick))]
         [SerializeField] private AudioConfig _sfxClickOverride;
 
         protected override void Awake()

@@ -1,6 +1,6 @@
 using System;
 using System.Collections;
-using Sirenix.OdinInspector;
+using Alchemy.Inspector;
 using UnityEngine;
 using UnityEngine.UI;
 #if LAZYCODER_GUI_URP

@@ -1,6 +1,6 @@
 using Cysharp.Threading.Tasks;
 using LazyCoder.Core;
-using Sirenix.OdinInspector;
+using Alchemy.Inspector;
 using UnityEngine;
 
 namespace LazyCoder.Gui
