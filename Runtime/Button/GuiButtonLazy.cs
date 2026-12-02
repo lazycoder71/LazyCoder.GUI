@@ -1,5 +1,5 @@
 using LazyCoder.Audio;
-using Alchemy.Inspector;
+using LazyCoder.Inspector;
 using UnityEngine;
 using UnityEngine.EventSystems;
 

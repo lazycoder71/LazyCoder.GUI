@@ -1,5 +1,5 @@
 using LazyCoder.SO;
-using Alchemy.Inspector;
+using LazyCoder.Inspector;
 using UnityEngine;
 
 #if ENABLE_INPUT_SYSTEM

@@ -1,5 +1,5 @@
 using Cysharp.Threading.Tasks;
-using Alchemy.Inspector;
+using LazyCoder.Inspector;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
@@ -22,7 +22,7 @@ namespace LazyCoder.Gui
 
         private bool _isOpening = false;
 
-        // Inspector condition: Alchemy's HideIf takes a member name, not an expression.
+        // Inspector condition: HideIf takes a member name, not an expression.
         private bool HasContainer => _container != null;
 
         protected virtual GuiNavContext Context => null;

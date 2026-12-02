@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using Alchemy.Inspector;
+using LazyCoder.Inspector;
 using UnityEngine;
 using UnityEngine.UI;
 

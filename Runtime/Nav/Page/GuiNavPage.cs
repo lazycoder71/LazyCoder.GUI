@@ -1,6 +1,6 @@
 using Cysharp.Threading.Tasks;
 using LazyCoder.Core;
-using Alchemy.Inspector;
+using LazyCoder.Inspector;
 using UnityEngine;
 
 namespace LazyCoder.Gui

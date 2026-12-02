@@ -1,6 +1,6 @@
 using System;
 using System.Collections;
-using Alchemy.Inspector;
+using LazyCoder.Inspector;
 using UnityEngine;
 using UnityEngine.UI;
 #if LAZYCODER_GUI_URP

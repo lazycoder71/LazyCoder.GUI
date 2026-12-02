@@ -2,7 +2,6 @@
     "name": "LazyCoder.Gui",
     "rootNamespace": "LazyCoder.Gui",
     "references": [
-        "Alchemy",
         "LazyCoder.Core",
         "LazyCoder.Audio",
         "LazyCoder.SO",
