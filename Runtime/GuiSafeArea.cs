@@ -6,7 +6,8 @@ namespace LazyCoder.Gui
 {
     /// <summary>
     /// Ensures UI panels respect the device's safe area (e.g., notches, rounded corners).
-    /// Attach to the top-level UI element that should conform to the safe area.
+    /// Attach to a direct child of the Canvas (or of any rect covering the whole screen):
+    /// anchors are computed against the screen size, and offsets are reset to zero.
     /// </summary>
     [RequireComponent(typeof(RectTransform))]
     public class GuiSafeArea : MonoBase
@@ -65,6 +66,33 @@ namespace LazyCoder.Gui
                 Refresh();
         }
 
+        // The Canvas resizes on rotation / window resize, which stretches this rect with it,
+        // so this catches those changes without polling every frame
+        private void OnRectTransformDimensionsChange()
+        {
+            if (isActiveAndEnabled)
+                Refresh();
+        }
+
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            if (!Application.isPlaying)
+                return;
+
+            // Changing the conform flags leaves the screen unchanged, so the cache would skip them.
+            // Anchors can't be set from OnValidate itself, hence the delay
+            UnityEditor.EditorApplication.delayCall += () =>
+            {
+                if (!this || !isActiveAndEnabled)
+                    return;
+
+                _lastSafeArea = Rect.zero;
+                Refresh();
+            };
+        }
+#endif
+
         /// <summary>
         /// Refreshes the safe area if screen or orientation has changed.
         /// </summary>
@@ -115,6 +143,8 @@ namespace LazyCoder.Gui
                 {
                     RectTransform.anchorMin = anchorMin;
                     RectTransform.anchorMax = anchorMax;
+                    RectTransform.offsetMin = Vector2.zero;
+                    RectTransform.offsetMax = Vector2.zero;
                 }
             }
 
