@@ -31,6 +31,8 @@ namespace LazyCoder.Gui
 
         private ScreenOrientation _lastOrientation = ScreenOrientation.AutoRotation;
 
+        private bool _isRetryPending;
+
         /// <summary>
         /// The RectTransform this component is attached to.
         /// </summary>
@@ -62,7 +64,7 @@ namespace LazyCoder.Gui
         {
             base.Tick();
 
-            if (_refreshOnUpdate)
+            if (_refreshOnUpdate || _isRetryPending)
                 Refresh();
         }
 
@@ -103,20 +105,31 @@ namespace LazyCoder.Gui
             if (IsSafeAreaUnchanged(safeArea))
                 return;
 
+            // Cached before applying: setting the anchors calls OnRectTransformDimensionsChange,
+            // which must find the state unchanged instead of re-entering
+            _lastSafeArea = safeArea;
             _lastScreenSize.x = Screen.width;
             _lastScreenSize.y = Screen.height;
             _lastOrientation = Screen.orientation;
 
-            ApplySafeArea(safeArea);
+            // On the first frame of Play mode the editor can report Screen from another view
+            // (e.g. 2880x72) while safeArea already matches the simulated device. The Canvas
+            // does not resize when Screen catches up, so retry from Tick until they agree
+            _isRetryPending = !ApplySafeArea(safeArea);
+
+            if (_isRetryPending)
+                _lastScreenSize = Vector2Int.zero;
         }
 
         /// <summary>
         /// Applies the safe area to the RectTransform.
         /// </summary>
         /// <param name="r">The safe area rectangle.</param>
-        private void ApplySafeArea(Rect r)
+        /// <returns>False when the safe area does not fit the screen and nothing was applied.</returns>
+        private bool ApplySafeArea(Rect r)
         {
-            _lastSafeArea = r;
+            if (Screen.width <= 0 || Screen.height <= 0)
+                return false;
 
             if (!_conformX)
             {
@@ -130,29 +143,36 @@ namespace LazyCoder.Gui
                 r.height = Screen.height;
             }
 
-            if (Screen.width > 0 && Screen.height > 0)
-            {
-                Vector2 anchorMin = r.position;
-                Vector2 anchorMax = r.position + r.size;
-                anchorMin.x /= Screen.width;
-                anchorMin.y /= Screen.height;
-                anchorMax.x /= Screen.width;
-                anchorMax.y /= Screen.height;
+            Vector2 anchorMin = r.position;
+            Vector2 anchorMax = r.position + r.size;
+            anchorMin.x /= Screen.width;
+            anchorMin.y /= Screen.height;
+            anchorMax.x /= Screen.width;
+            anchorMax.y /= Screen.height;
 
-                if (IsAnchorValid(anchorMin) && IsAnchorValid(anchorMax))
+            if (!IsAnchorValid(anchorMin) || !IsAnchorValid(anchorMax))
+            {
+                if (_logging)
                 {
-                    RectTransform.anchorMin = anchorMin;
-                    RectTransform.anchorMax = anchorMax;
-                    RectTransform.offsetMin = Vector2.zero;
-                    RectTransform.offsetMax = Vector2.zero;
+                    LzDebug.Log<GuiSafeArea>(
+                        $"Safe area of {name} (x={r.x}, y={r.y}, w={r.width}, h={r.height}) does not fit the screen w={Screen.width}, h={Screen.height}, retrying next frame");
                 }
+
+                return false;
             }
+
+            RectTransform.anchorMin = Vector2Clamp01(anchorMin);
+            RectTransform.anchorMax = Vector2Clamp01(anchorMax);
+            RectTransform.offsetMin = Vector2.zero;
+            RectTransform.offsetMax = Vector2.zero;
 
             if (_logging)
             {
                 LzDebug.Log<GuiSafeArea>(
                     $"New safe area applied to {name}: x={r.x}, y={r.y}, w={r.width}, h={r.height} on full extents w={Screen.width}, h={Screen.height}");
             }
+
+            return true;
         }
 
         /// <summary>
@@ -166,12 +186,21 @@ namespace LazyCoder.Gui
                    && Screen.orientation == _lastOrientation;
         }
 
+        // Small slack for float rounding of a safe area touching the screen edge
+        private const float AnchorTolerance = 0.001f;
+
         /// <summary>
-        /// Validates anchor values to avoid NaN or negative values.
+        /// Validates anchor values: inside [0, 1], so the safe area actually fits the screen.
         /// </summary>
         private static bool IsAnchorValid(Vector2 anchor)
         {
-            return anchor.x >= 0f && anchor.y >= 0f && !float.IsNaN(anchor.x) && !float.IsNaN(anchor.y);
+            return anchor.x >= -AnchorTolerance && anchor.x <= 1f + AnchorTolerance
+                   && anchor.y >= -AnchorTolerance && anchor.y <= 1f + AnchorTolerance;
+        }
+
+        private static Vector2 Vector2Clamp01(Vector2 v)
+        {
+            return new Vector2(Mathf.Clamp01(v.x), Mathf.Clamp01(v.y));
         }
     }
 }
