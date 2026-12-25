@@ -34,9 +34,7 @@ namespace LazyCoder.Gui
 
         private void Awake()
         {
-            _text = GetComponent<TMP_Text>();
-            _renderer = GetComponent<Renderer>();
-            _isLinear = _text is TextMeshPro && QualitySettings.activeColorSpace == ColorSpace.Linear;
+            Cache();
         }
 
         protected override void OnEnable()
@@ -62,7 +60,8 @@ namespace LazyCoder.Gui
             if (_renderer != null && !_renderer.isVisible)
                 return;
 
-            Apply(_isStillDirty);
+            // Unscaled, so a paused game keeps the colours running
+            Apply(_isStillDirty, Time.unscaledTime);
         }
 
         #endregion
@@ -73,10 +72,17 @@ namespace LazyCoder.Gui
         private void TMPro_EventManager_TextChanged(Object obj)
         {
             if (obj == _text)
-                Apply(true);
+                Apply(true, Time.unscaledTime);
         }
 
-        private void Apply(bool isStillPainted)
+        private void Cache()
+        {
+            _text = GetComponent<TMP_Text>();
+            _renderer = GetComponent<Renderer>();
+            _isLinear = _text is TextMeshPro && QualitySettings.activeColorSpace == ColorSpace.Linear;
+        }
+
+        private void Apply(bool isStillPainted, float time)
         {
             TMP_TextInfo info = _text.textInfo;
 
@@ -97,14 +103,14 @@ namespace LazyCoder.Gui
                 if (entry.motion == GuiTextGradientMotion.Still && !isStillPainted)
                     continue;
 
-                isChanged |= ApplyLink(info, link, entry.gradient, entry.cycle, entry.motion);
+                isChanged |= ApplyLink(info, link, entry.gradient, time / entry.cycle, entry.motion);
             }
 
             if (isChanged)
                 _text.UpdateVertexData(TMP_VertexDataUpdateFlags.Colors32);
         }
 
-        private bool ApplyLink(TMP_TextInfo info, TMP_LinkInfo link, Gradient gradient, float cycle, GuiTextGradientMotion motion)
+        private bool ApplyLink(TMP_TextInfo info, TMP_LinkInfo link, Gradient gradient, float offset, GuiTextGradientMotion motion)
         {
             int first = link.linkTextfirstCharacterIndex;
             int end = Mathf.Min(first + link.linkTextLength, info.characterCount);
@@ -128,9 +134,6 @@ namespace LazyCoder.Gui
 
             float width = Mathf.Max(0.0001f, max.x - min.x);
             float height = Mathf.Max(0.0001f, max.y - min.y);
-
-            // Unscaled, so a paused game keeps the colours running
-            float offset = Time.unscaledTime / cycle;
 
             float angle = Mathf.Repeat(offset, 1f) * Mathf.PI * 2f;
             Vector2 direction = new(Mathf.Cos(angle), Mathf.Sin(angle));
@@ -183,6 +186,18 @@ namespace LazyCoder.Gui
         public static void Register(string linkId, Gradient gradient, float cycle, GuiTextGradientMotion motion = GuiTextGradientMotion.Run)
         {
             Gradients[linkId] = (gradient, Mathf.Max(0.01f, cycle), motion);
+        }
+
+        /// <summary>
+        /// Paints the text as it looks <paramref name="time"/> seconds in. For editor previews, where nothing ticks;
+        /// in the game the text paints itself.
+        /// </summary>
+        public void Paint(float time)
+        {
+            if (_text == null)
+                Cache();
+
+            Apply(true, time);
         }
 
         #endregion
